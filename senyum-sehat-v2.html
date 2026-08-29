@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senyum Sehat — Cek Smile Score Kamu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-outer:#FBE3EA;
+  --pink-bg:#FDEEF2;
+  --pink-card:#FFFFFF;
+  --pink-cream:#FFF4EC;
+  --pink-accent:#F1A0AF;
+  --pink-accent-deep:#E37A8C;
+  --pink-soft:#FBDCE3;
+  --pink-line: rgba(227,122,140,0.18);
+  --ink:#3B2429;
+  --ink-soft:#8C6B71;
+  --shadow: 0 18px 40px rgba(224,120,140,0.18);
+  --radius-lg:28px;
+  --radius-md:20px;
+  --radius-sm:14px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 12% 15%, #FBD3DE 0%, transparent 45%),
+    radial-gradient(circle at 88% 10%, #FCE7D8 0%, transparent 40%),
+    radial-gradient(circle at 85% 90%, #F6D6E2 0%, transparent 45%),
+    var(--bg-outer);
+  font-family:'Nunito',sans-serif;
+  color:var(--ink);
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:32px 16px 0;
+}
+h1,h2,h3,.display{font-family:'Baloo 2',sans-serif;font-weight:700;color:var(--ink);margin:0;}
+p{margin:0;}
+button{font-family:inherit;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+
+/* ===== Layout: phone frame + desktop side branding ===== */
+.stage{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:56px;
+  max-width:1080px;
+  width:100%;
+  align-items:center;
+}
+.side-brand{display:none;}
+@media(min-width:920px){
+  .stage{grid-template-columns:1fr 420px;}
+  .side-brand{
+    display:flex;flex-direction:column;gap:18px;padding-right:20px;
+  }
+  .side-brand .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--pink-accent-deep);font-weight:500;
+    display:flex;align-items:center;gap:10px;
+  }
+  .side-brand .eyebrow::before{content:"";width:24px;height:2px;background:var(--pink-accent-deep);border-radius:2px;}
+  .side-brand h1{font-size:44px;line-height:1.08;}
+  .side-brand h1 span{color:var(--pink-accent-deep);}
+  .side-brand p{color:var(--ink-soft);font-size:16px;max-width:360px;margin-top:6px;}
+  .side-stats{display:flex;gap:22px;margin-top:20px;}
+  .side-stats div b{font-family:'Baloo 2';font-size:26px;display:block;color:var(--pink-accent-deep);}
+  .side-stats div span{font-size:12px;color:var(--ink-soft);}
+  .side-decor{margin-top:26px;width:100%;max-width:340px;}
+}
+
+.phone{
+  width:100%;
+  max-width:412px;
+  margin:0 auto;
+  background:var(--pink-bg);
+  border-radius:36px;
+  box-shadow:var(--shadow), 0 0 0 8px #ffffffb0;
+  overflow:hidden;
+  position:relative;
+  min-height:812px;
+  display:flex;
+  flex-direction:column;
+}
+.screen-wrap{flex:1;overflow-y:auto;padding-bottom:96px;-webkit-overflow-scrolling:touch;}
+.screen-wrap::-webkit-scrollbar{width:0;}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 22px 6px;
+}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;font-family:'Baloo 2';}
+.topbar .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--pink-accent-deep);}
+.back-btn{
+  width:34px;height:34px;border-radius:50%;background:var(--pink-card);border:1px solid var(--pink-line);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--pink-accent-deep);
+  box-shadow:0 4px 10px rgba(224,120,140,0.12);
+}
+
+.view{display:none;padding:6px 22px 10px;animation:fadeUp .35s ease;}
+.view.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===== HOME ===== */
+.hero-card{
+  background:linear-gradient(160deg,#FFFFFF, var(--pink-cream));
+  border-radius:var(--radius-lg);
+  padding:26px 22px 22px;
+  text-align:center;
+  margin-top:8px;
+  box-shadow:0 10px 26px rgba(224,120,140,0.10);
+}
+.mascot{width:128px;height:128px;margin:0 auto 6px;}
+.hero-card h2{font-size:23px;margin-top:4px;}
+.hero-card .tag{
+  display:inline-block;margin-top:8px;background:var(--pink-soft);color:var(--pink-accent-deep);
+  font-size:12px;font-weight:700;padding:5px 14px;border-radius:100px;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 22px;border-radius:100px;font-weight:800;font-size:14.5px;border:none;cursor:pointer;
+  transition:.2s transform;width:100%;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--pink-accent-deep);color:#fff;box-shadow:0 10px 22px rgba(227,122,140,0.35);margin-top:18px;}
+.btn-outline{background:#fff;color:var(--pink-accent-deep);border:1.5px solid var(--pink-accent);}
+.btn-ghost{background:var(--pink-soft);color:var(--pink-accent-deep);}
+
+.quick-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+.quick-card{
+  background:var(--pink-card);border:1px solid var(--pink-line);border-radius:var(--radius-md);
+  padding:16px;text-align:left;cursor:pointer;
+}
+.quick-card .ic{font-size:20px;}
+.quick-card b{display:block;margin-top:8px;font-size:14px;font-family:'Baloo 2';}
+.quick-card span{font-size:12px;color:var(--ink-soft);}
+
+.section-title{margin-top:30px;margin-bottom:12px;font-size:15px;font-family:'Baloo 2';display:flex;align-items:center;gap:8px;}
+.section-title .bar{width:16px;height:3px;background:var(--pink-accent-deep);border-radius:3px;}
+
+/* podcast (home) */
+.podcast-card{
+  display:flex;align-items:center;gap:14px;background:var(--pink-card);border:1px solid var(--pink-line);
+  border-radius:var(--radius-md);padding:16px;
+}
+.play-btn{
+  width:50px;height:50px;border-radius:50%;background:var(--pink-accent-deep);color:#fff;border:none;
+  font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;
+}
+.podcast-meta .mono{font-size:10.5px;color:var(--ink-soft);}
+.podcast-title{font-size:13.5px;font-weight:800;font-family:'Baloo 2';margin-top:2px;}
+.bars{display:flex;gap:2px;align-items:flex-end;height:16px;margin-top:6px;}
+.bars span{width:2.5px;background:var(--pink-accent);border-radius:2px;height:5px;}
+.bars span.playing{animation:barpulse .9s ease-in-out infinite;}
+@keyframes barpulse{0%,100%{height:5px;}50%{height:15px;}}
+
+/* referensi + qr */
+.ref-item{display:flex;gap:10px;padding:12px 14px;background:var(--pink-card);border:1px solid var(--pink-line);border-radius:var(--radius-sm);margin-bottom:10px;font-size:12.5px;color:var(--ink-soft);}
+.ref-item b{color:var(--ink);}
+.ref-num{font-family:'IBM Plex Mono';color:var(--pink-accent-deep);font-weight:600;font-size:12px;}
+.share-card{display:flex;align-items:center;gap:16px;background:var(--pink-card);border:1px solid var(--pink-line);border-radius:var(--radius-md);padding:16px;}
+.share-card img{width:88px;height:88px;border-radius:10px;}
+
+/* ===== QUIZ ===== */
+.progress-track{height:8px;background:var(--pink-soft);border-radius:100px;overflow:hidden;margin:14px 0 22px;}
+.progress-fill{height:100%;background:var(--pink-accent-deep);width:0%;transition:.4s;border-radius:100px;}
+.q-count{font-size:11.5px;color:var(--ink-soft);font-family:'IBM Plex Mono';}
+.q-text{font-size:19px;font-family:'Baloo 2';margin:10px 0 18px;line-height:1.3;}
+.opt{
+  display:block;width:100%;text-align:left;padding:15px 16px;margin-bottom:10px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--pink-line);background:var(--pink-card);font-weight:700;font-size:14px;color:var(--ink);
+  cursor:pointer;transition:.15s;
+}
+.opt:hover{border-color:var(--pink-accent-deep);background:var(--pink-cream);}
+.opt.selected{background:var(--pink-accent-deep);color:#fff;border-color:var(--pink-accent-deep);}
+
+/* ===== SCORE ===== */
+.score-wrap{text-align:center;margin-top:6px;}
+.gauge{position:relative;width:190px;height:190px;margin:14px auto 8px;}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg);}
+.gauge-num{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.gauge-num b{font-family:'Baloo 2';font-size:44px;color:var(--pink-accent-deep);line-height:1;}
+.gauge-num span{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+.score-label{font-size:19px;margin-top:6px;}
+.score-sub{font-size:13px;color:var(--ink-soft);margin-top:4px;}
+.breakdown{margin-top:26px;text-align:left;}
+.bd-row{margin-bottom:14px;}
+.bd-row .top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px;}
+.bd-track{height:8px;background:var(--pink-soft);border-radius:100px;overflow:hidden;}
+.bd-fill{height:100%;background:var(--pink-accent-deep);border-radius:100px;width:0%;transition:1s ease;}
+.sparkle{position:absolute;font-size:18px;opacity:0;animation:pop 1.4s ease forwards;}
+@keyframes pop{0%{opacity:0;transform:scale(0) translateY(0);}30%{opacity:1;transform:scale(1.1) translateY(-6px);}100%{opacity:0;transform:scale(0.9) translateY(-30px);}}
+
+/* ===== RECOMMENDATION ===== */
+.reco-hero{background:linear-gradient(160deg,#fff,var(--pink-cream));border-radius:var(--radius-lg);padding:20px;margin-top:6px;}
+.reco-hero .tag-main{display:inline-block;background:var(--pink-accent-deep);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px;margin-bottom:10px;}
+.reco-hero h3{font-size:19px;}
+.reco-hero p{font-size:13.5px;color:var(--ink-soft);margin-top:8px;}
+.tip-card{display:flex;gap:12px;background:var(--pink-card);border:1px solid var(--pink-line);border-radius:var(--radius-sm);padding:14px;margin-top:12px;}
+.tip-card .ic{width:36px;height:36px;border-radius:10px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.tip-card b{font-size:13.5px;font-family:'Baloo 2';}
+.tip-card span{font-size:12px;color:var(--ink-soft);}
+
+/* ===== TEKNIK ===== */
+.tabs{display:flex;gap:8px;margin:10px 0 18px;flex-wrap:wrap;}
+.tab-btn{padding:9px 15px;border-radius:100px;border:1.5px solid var(--pink-line);background:#fff;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--ink-soft);}
+.tab-btn.active{background:var(--pink-accent-deep);color:#fff;border-color:var(--pink-accent-deep);}
+.tk-panel{display:none;}
+.tk-panel.active{display:block;}
+.tk-art{background:var(--pink-cream);border-radius:var(--radius-md);height:170px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+.tk-art svg{width:80%;height:80%;}
+.tk-tag{display:inline-block;background:var(--pink-soft);color:var(--pink-accent-deep);font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px;margin-bottom:8px;}
+.tk-panel h3{font-size:19px;}
+.tk-panel ol{margin:14px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-soft);}
+.tk-panel ol li{margin-bottom:8px;}
+.tk-note{margin-top:14px;font-size:12px;background:var(--pink-cream);border:1px dashed var(--pink-line);padding:10px 12px;border-radius:12px;color:var(--ink-soft);}
+
+/* ===== NUTRISI ===== */
+.nutri-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+.nutri-card{background:var(--pink-card);border:1px solid var(--pink-line);border-radius:var(--radius-sm);padding:14px;}
+.nutri-card .ic{width:36px;height:36px;border-radius:10px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.nutri-card b{display:block;margin-top:8px;font-size:13px;font-family:'Baloo 2';}
+.nutri-card span{font-size:11.5px;color:var(--ink-soft);}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{
+  position:absolute;left:0;right:0;bottom:0;background:#fff;
+  display:flex;justify-content:space-around;align-items:center;padding:12px 8px 16px;
+  border-top:1px solid var(--pink-line);border-radius:0 0 36px 36px;
+}
+.nav-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#c9a3ab;padding:4px 10px;border-radius:14px;}
+.nav-btn.active{color:var(--pink-accent-deep);background:var(--pink-cream);}
+.nav-btn svg{width:20px;height:20px;}
+.nav-btn span{font-size:10px;font-weight:700;}
+
+@media(max-width:420px){
+  .phone{border-radius:0;min-height:100vh;box-shadow:none;}
+  body{padding:0;}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <div class="side-brand">
+    <div class="eyebrow">Media Edukasi Interaktif</div>
+    <h1>Senyum Sehat.<br><span>Cek Smile Score-mu.</span></h1>
+    <p>Kuis singkat tentang kebiasaan sikat gigimu, plus panduan teknik menyikat gigi &amp; nutrisi yang didukung referensi kesehatan gigi &amp; mulut.</p>
+    <div class="side-stats">
+      <div><b>92,6%</b><span>anak 5–9th alami karies<br>(Riskesdas 2018)</span></div>
+      <div><b>3</b><span>teknik sikat gigi<br>dibahas</span></div>
+      <div><b>1 mnt</b><span>waktu isi<br>kuis</span></div>
+    </div>
+  </div>
+
+  <div class="phone" id="phone">
+    <div class="topbar">
+      <button class="back-btn" id="backBtn" style="visibility:hidden;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="brand"><span class="dot"></span>Senyum Sehat</div>
+      <div style="width:34px;"></div>
+    </div>
+
+    <div class="screen-wrap" id="screenWrap">
+
+      <!-- HOME -->
+      <section class="view active" data-view="home">
+        <div class="hero-card">
+          <svg class="mascot" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="70" cy="128" rx="34" ry="7" fill="#F6D6DE"/>
+            <path d="M70 14C40 14 24 34 26 62c1 20 8 34 10 46 2 10 8 15 15 15 8 0 9-11 12-11h14c3 0 4 11 12 11 7 0 13-5 15-15 2-12 9-26 10-46 2-28-14-48-44-48z" fill="#FFFFFF" stroke="#EFC0CB" stroke-width="3"/>
+            <circle cx="52" cy="60" r="5.5" fill="#3B2429"/>
+            <circle cx="88" cy="60" r="5.5" fill="#3B2429"/>
+            <circle cx="46" cy="66" r="7" fill="#F8B9C6" opacity=".7"/>
+            <circle cx="94" cy="66" r="7" fill="#F8B9C6" opacity=".7"/>
+            <path d="M56 78q14 12 28 0" stroke="#3B2429" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path d="M40 30q10-10 20-4" stroke="#F1A0AF" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <text x="103" y="30" font-size="20">✨</text>
+            <text x="12" y="46" font-size="16">✨</text>
+          </svg>
+          <h2>Yuk, Cek Smile Score Kamu!</h2>
+          <div class="tag">± 1 menit · 5 pertanyaan singkat</div>
+          <button class="btn btn-primary" id="startQuizBtn">Mulai Kuis Sekarang</button>
+        </div>
+
+        <div class="quick-row">
+          <div class="quick-card" data-goto="teknik"><div class="ic">🪥</div><b>Teknik Sikat Gigi</b><span>Bass, Modifikasi Bass, Fone</span></div>
+          <div class="quick-card" data-goto="nutrisi"><div class="ic">🥗</div><b>Nutrisi Gigi</b><span>Makanan penunjang senyum sehat</span></div>
+        </div>
+
+        <div class="section-title"><span class="bar"></span>Dengarkan Ringkasannya</div>
+        <div class="podcast-card">
+          <button class="play-btn" id="podcastBtn">▶</button>
+          <div class="podcast-meta">
+            <div class="mono">EPISODE 01 · ± 60 DETIK</div>
+            <div class="podcast-title">Sikat Gigi &amp; Nutrisi, Ringkas</div>
+            <div class="bars" id="podcastBars">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title"><span class="bar"></span>Bagikan Halaman Ini</div>
+        <div class="share-card">
+          <img id="qrImg" alt="QR menuju halaman ini">
+          <div>
+            <b style="font-family:'Baloo 2';font-size:13.5px;">Pindai untuk buka di HP lain</b>
+            <p style="font-size:11.5px;color:var(--ink-soft);margin-top:4px;">QR otomatis mengarah ke alamat halaman ini saat sudah kamu hosting.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section class="view" data-view="quiz">
+        <div class="q-count" id="qCount">PERTANYAAN 1 DARI 5</div>
+        <div class="progress-track"><div class="progress-fill" id="quizProgress"></div></div>
+        <div id="quizBody"></div>
+      </section>
+
+      <!-- SCORE -->
+      <section class="view" data-view="score">
+        <div class="score-wrap">
+          <div class="q-count">SMILE SCORE KAMU</div>
+          <div class="gauge">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#FBDCE3" stroke-width="12"/>
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#E37A8C" stroke-width="12" stroke-linecap="round"
+                stroke-dasharray="327" stroke-dashoffset="327" id="gaugeCircle"/>
+            </svg>
+            <div class="gauge-num"><b id="scoreNum">0</b><span>/ 100</span></div>
+          </div>
+          <div class="score-label" id="scoreLabel">—</div>
+          <div class="score-sub" id="scoreSub">Berdasarkan kebiasaan yang kamu isi barusan.</div>
+
+          <div class="breakdown">
+            <div class="bd-row"><div class="top"><span>Durasi Sikat Gigi</span><span id="bdDurasiTxt">0/10</span></div><div class="bd-track"><div class="bd-fill" id="bdDurasi"></div></div></div>
+            <div class="bd-row"><div class="top"><span>Konsumsi Gula</span><span id="bdGulaTxt">0/10</span></div><div class="bd-track"><div class="bd-fill" id="bdGula"></div></div></div>
+            <div class="bd-row"><div class="top"><span>Kontrol Rutin</span><span id="bdKontrolTxt">0/10</span></div><div class="bd-track"><div class="bd-fill" id="bdKontrol"></div></div></div>
+          </div>
+
+          <button class="btn btn-outline" id="shareScoreBtn" style="margin-top:22px;">📤 Bagikan Skor</button>
+          <button class="btn btn-primary" id="toRecoBtn">Lihat Rekomendasi Untukku →</button>
+        </div>
+      </section>
+
+      <!-- REKOMENDASI -->
+      <section class="view" data-view="reco">
+        <div class="q-count">TIPS UNTUK SENYUMMU</div>
+        <div class="reco-hero">
+          <div class="tag-main" id="recoTechniqueTag">Teknik Disarankan</div>
+          <h3 id="recoTitle">Teknik Modifikasi Bass</h3>
+          <p id="recoDesc">Rekomendasi umum berdasarkan kebiasaanmu — bukan diagnosis pribadi, semua orang tetap bisa mempelajari ketiga teknik ini.</p>
+          <button class="btn btn-ghost" style="margin-top:14px;" data-goto="teknik">Lihat Cara Lengkapnya →</button>
+        </div>
+
+        <div class="section-title"><span class="bar"></span>Tips Produk</div>
+        <div class="tip-card"><div class="ic">🪥</div><div><b>Bulu Sikat</b><br><span id="tipBrush">Pilih bulu sikat lembut (soft) untuk melindungi email &amp; gusi.</span></div></div>
+        <div class="tip-card"><div class="ic">🧴</div><div><b>Pasta Gigi</b><br><span id="tipPaste">Pastikan mengandung fluoride untuk mencegah karies.</span></div></div>
+      </section>
+
+      <!-- TEKNIK -->
+      <section class="view" data-view="teknik">
+        <div class="q-count">PANDUAN TEKNIK</div>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="bass">Bass</button>
+          <button class="tab-btn" data-tab="modbass">Modifikasi Bass</button>
+          <button class="tab-btn" data-tab="fone">Fone</button>
+        </div>
+
+        <div class="tk-panel active" id="tk-bass">
+          <div class="tk-art"><svg viewBox="0 0 200 140"><path d="M20 80 Q100 62 180 80" stroke="#F1A0AF" stroke-width="3" fill="none"/><rect x="16" y="82" width="22" height="38" rx="9" fill="#fff" stroke="#E37A8C" stroke-width="2"/><rect x="42" y="78" width="22" height="42" rx="9" fill="#fff" stroke="#E37A8C" stroke-width="2"/><g id="bassBrush"><rect x="-8" y="-6" width="46" height="11" rx="5" fill="#E37A8C"/><rect x="32" y="-8" width="16" height="14" rx="4" fill="#3B2429"/></g><animateTransform xlink:href="#bassBrush" attributeName="transform" type="translate" values="30,90" dur="1s"/><animateTransform xlink:href="#bassBrush" attributeName="transform" type="rotate" additive="sum" values="45 30 90;38 30 90;50 30 90;45 30 90" dur=".6s" repeatCount="indefinite"/></svg></div>
+          <div class="tk-tag">Fokus: garis gusi</div>
+          <h3>Metode Bass</h3>
+          <ol>
+            <li>Posisikan bulu sikat miring <b>45°</b> ke arah garis gusi.</li>
+            <li>Getarkan lembut di tempat (bukan menyapu), 10–20 detik per area.</li>
+            <li>Ulangi berpindah gigi demi gigi mengikuti lengkung rahang.</li>
+          </ol>
+          <div class="tk-note">💡 Sangat baik untuk mencegah &amp; merawat radang gusi (gingivitis).</div>
+        </div>
+
+        <div class="tk-panel" id="tk-modbass">
+          <div class="tk-art"><svg viewBox="0 0 200 140"><path d="M20 80 Q100 62 180 80" stroke="#F1A0AF" stroke-width="3" fill="none"/><rect x="16" y="82" width="22" height="38" rx="9" fill="#fff" stroke="#E37A8C" stroke-width="2"/><rect x="42" y="78" width="22" height="42" rx="9" fill="#fff" stroke="#E37A8C" stroke-width="2"/><g id="mbBrush"><rect x="-8" y="-6" width="46" height="11" rx="5" fill="#E37A8C"/><rect x="32" y="-8" width="16" height="14" rx="4" fill="#3B2429"/></g><animateTransform xlink:href="#mbBrush" attributeName="transform" type="translate" values="30,95;30,65;30,95" dur="1.6s" repeatCount="indefinite"/><animateTransform xlink:href="#mbBrush" attributeName="transform" type="rotate" additive="sum" values="45 30 95;5 30 65;45 30 95" dur="1.6s" repeatCount="indefinite"/></svg></div>
+          <div class="tk-tag">Kombinasi getar + sapuan</div>
+          <h3>Modifikasi Bass</h3>
+          <ol>
+            <li>Mulai seperti Bass: sudut 45°, getar kecil di garis gusi.</li>
+            <li>Lanjutkan gerakan menyapu (roll) menuju permukaan kunyah.</li>
+            <li>Ulangi 4–6 siklus per area sebelum berpindah.</li>
+          </ol>
+          <div class="tk-note">💡 Cocok jadi teknik harian karena membersihkan garis gusi sekaligus permukaan gigi.</div>
+        </div>
+
+        <div class="tk-panel" id="tk-fone">
+          <div class="tk-art"><svg viewBox="0 0 200 140"><path d="M20 80 Q100 62 180 80" stroke="#F1A0AF" stroke-width="3" fill="none"/><rect x="16" y="82" width="22" height="38" rx="9" fill="#fff" stroke="#E37A8C" stroke-width="2"/><rect x="42" y="78" width="22" height="42" rx="9" fill="#fff" stroke="#E37A8C" stroke-width="2"/><g id="foneBrush"><ellipse cx="0" cy="0" rx="16" ry="16" fill="none" stroke="#E37A8C" stroke-width="5" stroke-dasharray="70 30" stroke-linecap="round"/></g><animateTransform xlink:href="#foneBrush" attributeName="transform" type="translate" values="45,90" dur="1s"/><animateTransform xlink:href="#foneBrush" attributeName="transform" type="rotate" additive="sum" values="0 45 90;360 45 90" dur="1.7s" repeatCount="indefinite"/></svg></div>
+          <div class="tk-tag">Mudah dipelajari · anak-anak</div>
+          <h3>Metode Fone (Sirkular)</h3>
+          <ol>
+            <li>Rapatkan gigi atas &amp; bawah (posisi menutup).</li>
+            <li>Putar sikat dengan gerakan besar mencakup gigi &amp; gusi.</li>
+            <li>Untuk bagian dalam, gunakan gerakan maju-mundur.</li>
+          </ol>
+          <div class="tk-note">💡 Gerakan sederhana, sering jadi teknik pertama yang diajarkan ke anak.</div>
+        </div>
+      </section>
+
+      <!-- NUTRISI -->
+      <section class="view" data-view="nutrisi">
+        <div class="q-count">NUTRISI GIGI KUAT</div>
+        <h2 style="font-size:20px;margin-top:8px;">Panduan Nutrisi Harian</h2>
+        <div class="nutri-grid">
+          <div class="nutri-card"><div class="ic">🦴</div><b>Kalsium &amp; Fosfor</b><span>Penyusun utama struktur gigi.</span></div>
+          <div class="nutri-card"><div class="ic">🍊</div><b>Vitamin C</b><span>Menjaga kesehatan gusi.</span></div>
+          <div class="nutri-card"><div class="ic">💧</div><b>Fluoride</b><span>Mencegah lubang gigi.</span></div>
+          <div class="nutri-card"><div class="ic">☀️</div><b>Vitamin D</b><span>Membantu penyerapan kalsium.</span></div>
+          <div class="nutri-card"><div class="ic">🍬</div><b>Kurangi Gula</b><span>Musuh utama email gigi.</span></div>
+          <div class="nutri-card"><div class="ic">🥦</div><b>Serat &amp; Air Putih</b><span>Bantu bilas sisa makanan.</span></div>
+        </div>
+      </section>
+
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-nav="quiz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+        <span>Kuis</span>
+      </button>
+      <button class="nav-btn" data-nav="teknik">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l6-6M9 15l7-7a2.8 2.8 0 10-4-4l-7 7"/><path d="M13 6l5 5"/></svg>
+        <span>Teknik</span>
+      </button>
+      <button class="nav-btn" data-nav="nutrisi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-1 3-4 3-4 7a6 6 0 0012 0c0-2-1-3-2-4"/><path d="M12 3v4"/></svg>
+        <span>Nutrisi</span>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<canvas id="shareCanvas" width="1000" height="1000" style="display:none;"></canvas>
+
+<script>
+/* ---------- NAVIGATION ---------- */
+const views = document.querySelectorAll('.view');
+const navBtns = document.querySelectorAll('.nav-btn');
+const backBtn = document.getElementById('backBtn');
+let history_ = ['home'];
+
+function showView(name, push=true){
+  views.forEach(v=>v.classList.toggle('active', v.dataset.view===name));
+  navBtns.forEach(b=>b.classList.toggle('active', b.dataset.nav===name));
+  backBtn.style.visibility = name==='home' ? 'hidden' : 'visible';
+  document.getElementById('screenWrap').scrollTop = 0;
+  if(push){ history_.push(name); }
+}
+navBtns.forEach(b=>b.addEventListener('click', ()=>{
+  if(b.dataset.nav==='quiz'){ resetQuiz(); }
+  showView(b.dataset.nav);
+}));
+document.querySelectorAll('[data-goto]').forEach(el=>el.addEventListener('click', ()=>showView(el.dataset.goto)));
+backBtn.addEventListener('click', ()=>{
+  const activeView = document.querySelector('.view.active').dataset.view;
+  if(activeView === 'quiz' && qIdx > 0){
+    qIdx--;
+    renderQuestion();
+    return;
+  }
+  history_.pop();
+  const prev = history_[history_.length-1] || 'home';
+  showView(prev, false);
+});
+document.getElementById('startQuizBtn').addEventListener('click', ()=>{ resetQuiz(); showView('quiz'); });
+
+/* ---------- QUIZ ---------- */
+const questions = [
+  {q:"Berapa kali kamu sikat gigi sehari?", key:'freq', opts:[
+    {t:"1 kali (biasanya pagi saja)", v:4},
+    {t:"2 kali (pagi & malam)", v:10},
+    {t:"Lebih dari 2 kali", v:8},
+    {t:"Kadang-kadang lupa", v:2},
+  ]},
+  {q:"Berapa lama biasanya kamu sikat gigi?", key:'durasi', opts:[
+    {t:"Kurang dari 1 menit", v:3},
+    {t:"1–2 menit", v:7},
+    {t:"2 menit atau lebih", v:10},
+  ]},
+  {q:"Seberapa sering kamu konsumsi makanan/minuman manis?", key:'gula', opts:[
+    {t:"Jarang", v:10},
+    {t:"Kadang-kadang", v:6},
+    {t:"Sering", v:2},
+  ]},
+  {q:"Kapan terakhir kamu kontrol ke dokter gigi?", key:'kontrol', opts:[
+    {t:"Kurang dari 6 bulan lalu", v:10},
+    {t:"6–12 bulan lalu", v:7},
+    {t:"Lebih dari 1 tahun lalu", v:4},
+    {t:"Belum pernah / lupa", v:2},
+  ]},
+  {q:"Apakah gusimu pernah berdarah saat sikat gigi?", key:'gusi', opts:[
+    {t:"Tidak pernah", v:10},
+    {t:"Kadang-kadang", v:5},
+    {t:"Sering", v:1},
+  ]},
+];
+let qIdx = 0;
+let answers = {};
+const quizBody = document.getElementById('quizBody');
+const quizProgress = document.getElementById('quizProgress');
+const qCount = document.getElementById('qCount');
+
+function resetQuiz(){ qIdx=0; answers={}; renderQuestion(); }
+
+function renderQuestion(){
+  const item = questions[qIdx];
+  qCount.textContent = `PERTANYAAN ${qIdx+1} DARI ${questions.length}`;
+  quizProgress.style.width = (qIdx/questions.length*100)+'%';
+  quizBody.innerHTML = `
+    <div class="q-text">${item.q}</div>
+    <div class="options">${item.opts.map((o,i)=>`<button class="opt${o.v===answers[item.key]?' selected':''}" data-i="${i}">${o.t}</button>`).join('')}</div>
+  `;
+  quizBody.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const i = parseInt(btn.dataset.i);
+      answers[item.key] = item.opts[i].v;
+      qIdx++;
+      if(qIdx < questions.length){ renderQuestion(); }
+      else { quizProgress.style.width='100%'; computeScore(); showView('score'); }
+    });
+  });
+}
+
+function computeScore(){
+  const vals = ['freq','durasi','gula','kontrol','gusi'].map(k=>answers[k] ?? 5);
+  const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+  const score = Math.round(avg*10);
+
+  let label, sub;
+  if(score>=85){label='Senyum Superstar ✨'; sub='Kebiasaanmu sudah sangat baik, pertahankan ya!';}
+  else if(score>=70){label='Senyum Cukup Terjaga 🙂'; sub='Sudah baik, beberapa kebiasaan bisa ditingkatkan lagi.';}
+  else if(score>=50){label='Senyum Perlu Perhatian 💛'; sub='Ada beberapa kebiasaan yang perlu dibenahi pelan-pelan.';}
+  else {label='Yuk Mulai Rutin Merawat 🌱'; sub='Belum terlambat — mulai dari kebiasaan kecil hari ini.';}
+
+  document.getElementById('scoreLabel').textContent = label;
+  document.getElementById('scoreSub').textContent = sub;
+  animateGauge(score);
+
+  const bd = {durasi:answers.durasi??5, gula:answers.gula??5, kontrol:answers.kontrol??5};
+  setTimeout(()=>{
+    document.getElementById('bdDurasi').style.width = (bd.durasi*10)+'%';
+    document.getElementById('bdDurasiTxt').textContent = bd.durasi+'/10';
+    document.getElementById('bdGula').style.width = (bd.gula*10)+'%';
+    document.getElementById('bdGulaTxt').textContent = bd.gula+'/10';
+    document.getElementById('bdKontrol').style.width = (bd.kontrol*10)+'%';
+    document.getElementById('bdKontrolTxt').textContent = bd.kontrol+'/10';
+  }, 250);
+
+  buildRecommendation(answers, score);
+  window._lastScore = score; window._lastLabel = label;
+}
+
+function animateGauge(score){
+  const circle = document.getElementById('gaugeCircle');
+  const numEl = document.getElementById('scoreNum');
+  const circumference = 327;
+  const offset = circumference - (circumference*score/100);
+  circle.style.transition = 'stroke-dashoffset 1.1s ease';
+  requestAnimationFrame(()=>{ circle.style.strokeDashoffset = offset; });
+  let cur = 0;
+  const step = Math.max(1, Math.round(score/40));
+  const iv = setInterval(()=>{
+    cur += step;
+    if(cur>=score){ cur=score; clearInterval(iv); }
+    numEl.textContent = cur;
+  }, 25);
+}
+
+function buildRecommendation(a, score){
+  let technique, techDesc, brush, paste;
+  if((a.gusi ?? 10) <= 5){
+    technique = 'Teknik Modifikasi Bass';
+    techDesc = 'Berdasarkan jawabanmu soal gusi, teknik ini membantu membersihkan garis gusi lebih menyeluruh. Rekomendasi umum ini bukan diagnosis — semua orang tetap bisa mempelajari ketiga teknik yang ada.';
+    brush = 'Gunakan sikat gigi bulu ekstra lembut (extra soft) untuk mengurangi iritasi pada gusi.';
+    paste = 'Pilih pasta gigi berfluoride yang diformulasikan untuk gusi sensitif.';
+  } else if((a.freq ?? 10) <= 4 || (a.durasi ?? 10) <= 3){
+    technique = 'Teknik Modifikasi Bass';
+    techDesc = 'Cocok sebagai teknik harian yang menyeluruh — coba mulai perpanjang durasi menyikat gigi jadi minimal 2 menit, 2 kali sehari.';
+    brush = 'Sikat gigi bulu lembut (soft) sudah cukup, fokus utamanya di konsistensi & durasi.';
+    paste = 'Pasta gigi berfluoride standar, plus coba pasang pengingat waktu 2 menit saat menyikat gigi.';
+  } else {
+    technique = 'Teknik Fone atau Modifikasi Bass';
+    techDesc = 'Kebiasaanmu sudah cukup baik — kedua teknik ini bisa dipakai bergantian, sesuai mana yang paling nyaman kamu lakukan secara rutin.';
+    brush = 'Bulu sikat lembut (soft), ganti setiap 3 bulan atau saat bulu mulai mekar.';
+    paste = 'Pasta gigi berfluoride standar untuk perawatan harian.';
+  }
+  document.getElementById('recoTitle').textContent = technique;
+  document.getElementById('recoDesc').textContent = techDesc;
+  document.getElementById('tipBrush').textContent = brush;
+  document.getElementById('tipPaste').textContent = paste;
+}
+
+document.getElementById('toRecoBtn').addEventListener('click', ()=>showView('reco'));
+
+/* ---------- SHARE SCORE (canvas card) ---------- */
+document.getElementById('shareScoreBtn').addEventListener('click', async ()=>{
+  const canvas = document.getElementById('shareCanvas');
+  const ctx = canvas.getContext('2d');
+  const W=1000, H=1000;
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#FFF6F8'); grad.addColorStop(1,'#FBD9E1');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle = '#E37A8C';
+  ctx.font = '600 30px Nunito, sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('SENYUM SEHAT · SMILE SCORE', W/2, 110);
+
+  ctx.beginPath();
+  ctx.arc(W/2, 430, 230, 0, Math.PI*2);
+  ctx.strokeStyle = '#FBDCE3'; ctx.lineWidth = 34; ctx.stroke();
+  const score = window._lastScore ?? 0;
+  ctx.beginPath();
+  ctx.arc(W/2, 430, 230, -Math.PI/2, (-Math.PI/2) + (Math.PI*2*score/100));
+  ctx.strokeStyle = '#E37A8C'; ctx.lineWidth = 34; ctx.lineCap='round'; ctx.stroke();
+
+  ctx.fillStyle = '#3B2429';
+  ctx.font = '800 150px Baloo\\ 2, sans-serif';
+  ctx.fillText(String(score), W/2, 470);
+  ctx.font = '600 30px Nunito, sans-serif';
+  ctx.fillStyle = '#8C6B71';
+  ctx.fillText('/ 100', W/2, 520);
+
+  ctx.font = '700 44px Baloo\\ 2, sans-serif';
+  ctx.fillStyle = '#3B2429';
+  ctx.fillText(window._lastLabel ?? '', W/2, 760);
+
+  ctx.font = '500 24px Nunito, sans-serif';
+  ctx.fillStyle = '#8C6B71';
+  ctx.fillText('Cek Smile Score kamu juga, yuk!', W/2, 900);
+
+  canvas.toBlob(async (blob)=>{
+    const file = new File([blob], 'smile-score.png', {type:'image/png'});
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:'Smile Score', text:'Cek Smile Score kamu juga!'}); return; }catch(e){}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download='smile-score.png'; a.click();
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+});
+
+/* ---------- TEKNIK TABS ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tk-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tk-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- PODCAST (Web Speech API) ---------- */
+const podcastScript = "Merawat gigi dan mulut dimulai dari cara menyikat gigi yang benar. Metode Bass membersihkan garis gusi dengan getaran kecil pada sudut empat puluh lima derajat. Modifikasi Bass menambahkan gerakan menyapu setelahnya. Metode Fone menggunakan gerakan memutar besar yang mudah dipelajari, cocok untuk anak-anak. Jangan lupa, nutrisi seperti kalsium, vitamin D, vitamin C, dan fluoride juga berperan menjaga kekuatan gigi dan kesehatan gusi.";
+const podcastBtn = document.getElementById('podcastBtn');
+const podcastBars = document.querySelectorAll('#podcastBars span');
+let speaking=false;
+function setBars(active){ podcastBars.forEach(b=>b.classList.toggle('playing', active)); }
+podcastBtn.addEventListener('click', ()=>{
+  if(!('speechSynthesis' in window)){ alert('Browser ini belum mendukung audio otomatis.'); return; }
+  if(speaking){ window.speechSynthesis.cancel(); speaking=false; podcastBtn.textContent='▶'; setBars(false); return; }
+  const utter = new SpeechSynthesisUtterance(podcastScript);
+  utter.lang='id-ID';
+  utter.onend = ()=>{ speaking=false; podcastBtn.textContent='▶'; setBars(false); };
+  window.speechSynthesis.speak(utter);
+  speaking=true; podcastBtn.textContent='❚❚'; setBars(true);
+});
+
+/* ---------- QR CODE ---------- */
+const pageUrl = window.location.href.startsWith('file:') ? 'https://contoh-domainmu.web.app/' : window.location.href;
+document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=' + encodeURIComponent(pageUrl);
+</script>
+</body>
+</html>
